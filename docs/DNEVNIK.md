@@ -45,3 +45,15 @@
 | Dva administratora trebaju potvrditi pobjednika | Odbijeno | Dogovorena je jedna administratorska potvrda; dodatna potvrda proširila bi projekt. |
 | Igrač treba dodatno potvrditi preuzimanje | Odbijeno | To bi dodalo korak, a i dalje ne bi dokazalo fizičku predaju. |
 | `approve` nije objašnjen | Prihvaćeno | `approve` postavlja dopuštenje, ali `transferFrom` i dalje ne može prenijeti BOD. |
+
+## T3 — Sučelja i ugovor za BOD (6.12.2026.)
+- **Što sam tražio:** Rekao sam AI-u da prema SPEC-u napiše dva sučelja i ugovor za BOD, uz oznake kriterija iznad funkcija. Nisam htio da dodaje pravila koja nismo dogovorili.
+- **Što je AI vratio:** Napravio je `contracts/ITurnirskiBodovi.sol` i `contracts/TurnirskiBodovi.sol` te popunio sljedivost u SPEC-u. Token koristi OpenZeppelin ERC20 i Ownable, ima 0 decimala i početnu granicu 1000 BOD.
+- **Što sam provjerio ili ispravio:** Prva verzija sučelja nije se prevela jer su ERC-20 događaji bili navedeni dvaput. Pregledao sam ispravak: sada dolaze iz `IERC20Metadata`. Ugovor se prvo zvao `Bod.sol`, a zatim sam ga preimenovao u `TurnirskiBodovi.sol`. [Preveo se u Remixu s kompajlerom 0.8.24](slike/E3_TurnirskiBodovi_kompilacija.jpg). U Remix VM-u (Osaka) objavio sam `TurnirskiBodovi` s prvim računom kao vlasnikom i kliknuo K1, K3 i K4. Kod K3 sam dodatno očitao da neuspjeli poziv nije dodao ovlast. U ta tri testa nije bilo razlike između očekivanog i dobivenog. Dogovorili smo i da standardne naslijeđene funkcije `transferOwnership` i `renounceOwnership` mogu ostati.
+- **Što sam naučio:** Kad sučelje nasljeđuje ERC-20, ne treba ponovno navoditi njegove događaje. Kod neuspjelog testa nije dovoljno vidjeti poruku greške, trebalo je provjeriti je li stanje ostalo isto.
+
+| Kriterij | Što sam kliknuo | Očekivano | Dobiveno (poruka iz konzole) |
+| --- | --- | --- | --- |
+| K1 | Objavio `TurnirskiBodovi` u Remix VM-u i pozvao `name`, `symbol`, `decimals`, `granica` i `totalSupply`. | `Bod`, `BOD`, `0`, `1000`, `0`. | Očitanja su vratila `Bod`, `BOD`, `0`, `1000` i `0`; [snimka konzole](slike/E3_K1_naziv_tokena.jpg). |
+| K3 | S računa koji nije vlasnik pozvao `postaviAdministratora` i zatim očitao `jeAdministrator`. | Poziv pada s `Nisi vlasnik`; ovlast ostaje `false`. | Konzola: `Reason provided by the contract: "Nisi vlasnik".`; očitanje je `false`. [Snimka konzole](slike/E3_K3_nisi_vlasnik.jpg). |
+| K4 | Vlasnik je dodao drugi račun kao administratora; taj račun pozvao je `povecajGranicu(1200)`, a zatim `granica` i `totalSupply`. | Granica je `1200`, a `totalSupply` ostaje `0`. | Konzola: `Transaction mined and execution completed`; očitanja su `1200` i `0`. [Uspješan poziv](slike/E3_K4_uspjeh.jpg), [unesena vrijednost](slike/E3_K4_nova_granica.jpg), [očitana granica](slike/E3_K4_ocitanje.jpg). |

@@ -34,6 +34,8 @@ Da bi dva ugovora radila zajedno, vlasnik tokena jednokratno povezuje adresu ve�
 
 Standardne funkcije approve i allowance ostaju dostupne: svaki račun može postaviti vlastito odobrenje, a allowance je javno čitljiv. Odobrenje ne zaobilazi zabranu transferFrom.
 
+Ugovor nasljeđuje OpenZeppelin Ownable. Njegove standardne funkcije `transferOwnership` i `renounceOwnership` ostaju dostupne kao naslijeđene funkcije; nisu dodatne funkcije vlastitog sučelja `ITurnirskiBodoviToken`.
+
 ## Odluke o modulu
 
 | Odluka | Pravilo |
@@ -50,7 +52,7 @@ Administrator je odgovoran za istinitost unesenih podataka o turniru. Ugovor pro
 
 ## Funkcije
 
-Nazivi funkcija i tekstovi navedenih poruka grešaka u tablici potvrđeni su. Preostale Solidity tipove i događaje utvrdit ćemo prije sučelja u Etapi 3. Sve poruke pogrešaka koje će ući u ugovor napisane su bez dijakritike.
+Nazivi radnji i tekstovi navedenih poruka grešaka u tablici potvrđeni su. U Etapi 3 odabrane su javne funkcije čitanja koje vraćaju samo već dogovorene podatke. Događaji modula su `RezultatUnesen(turnirId, pobjednik, rezultat)` i `PreuzimanjePotvrdjeno(zahtjevId)`; prvi ne sadrži podatke o rezultatima drugih sudionika, a drugi ne sadrži detalje fizičke predaje. ERC-20 zadržava standardne događaje `Transfer` i `Approval`. Sve poruke pogrešaka koje će ući u ugovor napisane su bez dijakritike.
 
 | Funkcija | Tko i što radi | Kada se odbija; točna poruka |
 | --- | --- | --- |
@@ -67,6 +69,8 @@ Nazivi funkcija i tekstovi navedenih poruka grešaka u tablici potvrđeni su. Pr
 | dodajNagradu(naziv, cijena, zaliha) | Administrator stvara nagradu s novim ID-em. | Nije administrator: "Nisi administrator"; cijena nula: "Cijena mora biti veca od nule"; zaliha nula: "Zaliha mora biti veca od nule". |
 | zatraziNagradu(nagradaId) | Igrač poziva za sebe: spaljuje cijenu, umanjuje zalihu za jedan i stvara jedan zahtjev s novim ID-em u jednoj transakciji. | Nagrada ne postoji: "Nagrada ne postoji"; zaliha nula: "Nagrada nije dostupna"; nema dovoljno bodova: "Nedovoljno bodova". |
 | potvrdiPreuzimanje(zahtjevId) | Administrator jednom označava konkretan zahtjev preuzetim. | Zahtjev ne postoji: "Zahtjev ne postoji"; nije administrator: "Nisi administrator"; već preuzet: "Nagrada je vec preuzeta". |
+
+Sučelje tokena uključuje standardne ERC-20 funkcije `name`, `symbol`, `decimals`, `totalSupply`, `balanceOf`, `allowance`, `approve`, `transfer` i `transferFrom`. Javna čitanja tokena su `name`, `symbol`, `decimals`, `totalSupply`, `balanceOf`, `allowance`, `owner`, `jeAdministrator`, `granica` i `modul`. Modul ima čitače `dohvatiTurnir` (naziv, adresa pobjednika, `uint256` rezultat, potvrda), `jeSudionik` (da/ne), `dohvatiNagradu` (naziv, cijena, početna i preostala zaliha), `dohvatiZahtjev` (igrač, ID nagrade, oznaka preuzimanja) te `brojTurnira`, `brojNagrada` i `brojZahtjeva`. Sva su čitanja javna; njima se ne mijenja stanje. Adrese su tipa `address`, oznake da/ne tipa `bool`, nazivi tipa `string`, a ID-evi, iznosi BOD, zalihe i rezultat tipa `uint256`.
 
 ## Matrica ovlasti
 
@@ -150,4 +154,33 @@ Nema otvorenih pitanja o pravilima Etape 2.
 
 ## Sljedivost
 
-Tablica Funkcija | Kriteriji popunjava se u Etapi 3 pri definiranju sučelja.
+| Funkcija | Kriteriji |
+| --- | --- |
+| name, symbol, decimals | K1 |
+| totalSupply | K1, K4, K12, K14, K19, K21, K40 |
+| balanceOf | K8, K12, K15, K16, K19, K21, K34, K40, K41 |
+| allowance, approve, transferFrom | K16 |
+| transfer | K15 |
+| owner | K2, K3 |
+| jeAdministrator | K2, K5, K31 |
+| granica | K1, K4, K5, K6, K14, K40 |
+| modul | K7, K30, K33, K39 |
+| postaviAdministratora | K2, K3, K31 |
+| povecajGranicu | K4, K5, K6 |
+| postaviModul | K7, K30, K33 |
+| dodijeliPobjedniku | K8, K12, K14, K34, K39, K40 |
+| potrosiZaNagradu | K19, K20, K21, K40, K41 |
+| dohvatiTurnir | K9, K26, K29, K34, K35 |
+| jeSudionik | K9, K10, K11, K12, K26 |
+| dohvatiNagradu | K17, K19, K20, K21, K22, K41 |
+| dohvatiZahtjev | K19, K20, K23, K24, K25 |
+| brojTurnira | K9, K38 |
+| brojNagrada | K17, K18, K32 |
+| brojZahtjeva | K19, K20, K21, K22, K41 |
+| otvoriTurnir | K9 |
+| prijaviSudionika | K9, K10, K28, K37, K38 |
+| unesiRezultat | K11, K26, K27, K29, K34, K35, K38 |
+| potvrdiPobjednika | K12, K13, K14, K34, K36, K39, K40 |
+| dodajNagradu | K17, K18, K32 |
+| zatraziNagradu | K17, K19, K20, K21, K22, K40, K41 |
+| potvrdiPreuzimanje | K17, K23, K24, K25 |
