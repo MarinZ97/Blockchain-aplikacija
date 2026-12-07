@@ -46,6 +46,8 @@ Ugovor nasljeđuje OpenZeppelin Ownable. Njegove standardne funkcije `transferOw
 | Preuzimanje | Administrator izvan lanca predaje nagradu i jednom označava konkretan zahtjev preuzetim. Oznaka je njegova evidencija; ugovor ne dokazuje da je fizička predaja nastupila. Na lancu se bilježi samo oznaka preuzimanja, bez detalja fizičke predaje. Ta potvrda ne troši dodatne bodove i ne mijenja zalihu. |
 | Poništenje | Nema otkazivanja zahtjeva ni povrata bodova. |
 
+ID-evi turnira, nagrada i zahtjeva počinju od 1 i svakim novim zapisom povećavaju se za jedan.
+
 Rezultat pobjednika je `uint256`: dopuštena je nula i nema dodatne gornje granice izvan raspona tog tipa. Negativan broj ili broj veći od `uint256` nije valjan ulaz za tu funkciju. Unos rezultata prepoznaje se po nenultoj adresi upisanog pobjednika, a ne po vrijednosti rezultata, jer je rezultat 0 dopušten.
 
 Administrator je odgovoran za istinitost unesenih podataka o turniru. Ugovor provjerava prijavu pobjednika, ovlasti i jednokratnu dodjelu bodova, ali ne može potvrditi da se turnir stvarno održao. Za potvrdu pobjednika dovoljan je jedan administrator; isti račun može biti i administrator i igrač.
@@ -184,3 +186,53 @@ Nema otvorenih pitanja o pravilima Etape 2.
 | dodajNagradu | K17, K18, K32 |
 | zatraziNagradu | K17, K19, K20, K21, K22, K40, K41 |
 | potvrdiPreuzimanje | K17, K23, K24, K25 |
+
+### Testovi etape 4
+
+U svakoj datoteci naziv testa počinje pripadnom oznakom K. Svaki kriterij ima jedan zaseban test.
+
+| Kriterij | Ime testa | Datoteka testa |
+| --- | --- | --- |
+| K1 | `K1: novi token ima naziv Bod, oznaku BOD, nula decimala, granicu 1000 i nula izdanih BOD` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K2 | `K2: samo vlasnik dodaje i uklanja administratora` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K3 | `K3: nevlasnik ne moze promijeniti ovlasti` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K4 | `K4: administrator povecava granicu bez izdavanja BOD` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K5 | `K5: nevlasteni racun ne moze povecati granicu` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K6 | `K6: granica mora biti strogo veca od prethodne` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K7 | `K7: povezan je tocno objavljeni modul koji izdaje i spaljuje BOD` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K8 | `K8: racun koji nije modul ne moze izdati bodove` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K9 | `K9: administrator otvara turnir, prijavljuje sudionika i javna citanja vracaju podatke` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K10 | `K10: ponovljena prijava se odbija, a zatvaranje prijava i ispravak cuvaju stanje` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K11 | `K11: neprijavljen pobjednik se odbija bez promjene rezultata` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K12 | `K12: prva potvrda pobjednika izdaje 10 BOD i potvrdu turnira` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K13 | `K13: ponovljena potvrda ne izdaje dodatne bodove` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K14 | `K14: pri 995 BOD potvrda ne smije preci granicu od 1000` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K15 | `K15: transfer odbija prijenos BOD i salda ostaju ista` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K16 | `K16: approve ne omogucuje transferFrom i neuspjeh ne mijenja allowance` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K17 | `K17: nagrada ima fiksnu cijenu i pocetnu zalihu` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K18 | `K18: nagrada s cijenom nula ne nastaje` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K19 | `K19: zahtjev spaljuje cijenu i smanjuje zalihu za jedan` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K20 | `K20: isti igrac moze ponovno kupiti s dovoljno BOD i dobiva drugi ID` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K21 | `K21: igrac s 4 BOD ne moze kupiti nagradu od 6 BOD` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K22 | `K22: rasprodana nagrada ne spaljuje bodove i ne stvara zahtjev` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K23 | `K23: potvrda preuzimanja biljezi samo oznaku i ID zahtjeva` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K24 | `K24: vec preuzeta nagrada ne moze se ponovno potvrditi` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K25 | `K25: igrac ne moze potvrditi tudje preuzimanje` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K26 | `K26: ispravak prije potvrde zamjenjuje pobjednika i rezultat` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K27 | `K27: nakon potvrde nije moguce promijeniti pobjednika ni rezultat` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K28 | `K28: prvi unos rezultata zatvara prijave i prije potvrde` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K29 | `K29: rezultat dogadjaja i stanja sadrzi samo broj i adresu pobjednika` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K30 | `K30: nakon prvog povezivanja ne moze se povezati drugi modul` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K31 | `K31: uklonjeni administrator vise ne moze otvoriti turnir` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K32 | `K32: nagrada sa zalihom nula ne nastaje` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K33 | `K33: obican novcanik bez koda ne moze biti povezan kao modul` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K34 | `K34: rezultat nula je valjan i pobjednik dobiva 10 BOD` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K35 | `K35: najveci uint256 rezultat sprema se bez dodjele BOD prije potvrde` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K36 | `K36: potvrda bez rezultata ne mijenja turnir ni BOD` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K37 | `K37: nakon potvrde nije moguce prijaviti novog sudionika` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K38 | `K38: nepostojeci ID-evi radnji odbijaju se tocno propisanim porukama` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K39 | `K39: nepovezani modul ne potvrdjuje pobjednika niti izdaje BOD` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+| K40 | `K40: spaljivanje 10 BOD nakon odbijene potvrde oslobadja mjesto za izdavanje` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
+| K41 | `K41: pri zadnjem komadu samo prvi od dva igraca stvara zahtjev` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
+
+Nema kriterija bez testa ni testova bez kriterija.

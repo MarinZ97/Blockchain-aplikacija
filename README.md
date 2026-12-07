@@ -16,3 +16,16 @@ v24.22.3
 > git --version
 git version 2.51.2.windows.1
 ```
+
+## Lokalna provjera ugovora (Etapa 4)
+
+U mapi projekta, uz Node 24 i pnpm 11:
+
+```text
+pnpm install --frozen-lockfile
+pnpm compile
+pnpm test
+pnpm typecheck
+```
+
+Hardhat prevodi Solidity 0.8.24. Testovi u `test/` pokrivaju kriterije K1–K41 iz `docs/SPEC.md`. Za lokalne testove ne treba novčanik ni Sepolia ETH.

@@ -29,3 +29,5 @@
 ## Greške koje je AI već radio u ovom projektu
 - AI je u početnom planu predložio sezone, ljestvicu i dodatne postupke prije provjere željenog opsega. Drži se dogovorenog opsega i postavi pitanje kada pravila nisu jasna.
 - AI je zamijenio postojeći T1 predložak dnevnika novim poljima. Ne briši zadane rubrike; četiri elementa iz uputa uklopi u postojeći predložak.
+- AI je dvaput napisao iste događaje tokena pa se sučelje nije moglo prevesti. Prvo provjeri što već postoji u sučelju.
+- AI je u SPEC-u uz kriterije naveo samo datoteke testova, bez njihovih naziva. Uz svaki kriterij upiši točan naziv testa.

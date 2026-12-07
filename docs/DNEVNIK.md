@@ -57,3 +57,16 @@
 | K1 | Objavio `TurnirskiBodovi` u Remix VM-u i pozvao `name`, `symbol`, `decimals`, `granica` i `totalSupply`. | `Bod`, `BOD`, `0`, `1000`, `0`. | Očitanja su vratila `Bod`, `BOD`, `0`, `1000` i `0`; [snimka konzole](slike/E3_K1_naziv_tokena.jpg). |
 | K3 | S računa koji nije vlasnik pozvao `postaviAdministratora` i zatim očitao `jeAdministrator`. | Poziv pada s `Nisi vlasnik`; ovlast ostaje `false`. | Konzola: `Reason provided by the contract: "Nisi vlasnik".`; očitanje je `false`. [Snimka konzole](slike/E3_K3_nisi_vlasnik.jpg). |
 | K4 | Vlasnik je dodao drugi račun kao administratora; taj račun pozvao je `povecajGranicu(1200)`, a zatim `granica` i `totalSupply`. | Granica je `1200`, a `totalSupply` ostaje `0`. | Konzola: `Transaction mined and execution completed`; očitanja su `1200` i `0`. [Uspješan poziv](slike/E3_K4_uspjeh.jpg), [unesena vrijednost](slike/E3_K4_nova_granica.jpg), [očitana granica](slike/E3_K4_ocitanje.jpg). |
+
+## T4 — Modul i testovi (7.12.2026.) — nacrt za moj pregled
+
+- **Što sam tražio:** Rekao sam AI-u da po sučelju i SPEC-u napravi modul za turnire i nagrade, bez dodatnih funkcija. Dogovorili smo da commit radimo tek na kraju etape.
+- **Što je AI vratio:** Napravio je ugovor modula i testove u Hardhatu. Pitao me od kojeg broja kreću ID-evi, pa sam odabrao 1 i to smo dodali u SPEC.
+- **Što sam provjerio ili ispravio:** AI je usporedio testove sa SPEC-om i popravio tri stvari iz prve verzije. Nakon toga ugovori su se preveli, a sva 41 testa su prošla.
+- **Što sam naučio:** Nije dovoljno da test samo prođe. Treba pogledati i je li u njemu postavljeno baš ono stanje koje piše u kriteriju.
+
+| Što nije bilo dobro u prvoj verziji | Što smo popravili |
+| --- | --- |
+| Za K21 AI je koristio račun s 0 BOD, a u SPEC-u piše 4 BOD. | Test sada prvo potroši 6 od 10 BOD, pa pokušava kupnju s preostala 4 BOD. |
+| Za K17 AI je cijenu i zalihu provjerio samo kad je nagrada dodana. | Test ih sada provjerava i nakon kupnje i nakon preuzimanja. |
+| Za K9 AI je provjerio samo prvi turnir s ID-em 1. | Dodan je i drugi turnir, pa test provjerava da dobije ID 2. |
