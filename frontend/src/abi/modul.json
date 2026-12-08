@@ -1,0 +1,278 @@
+[
+  {
+    "inputs": [],
+    "name": "brojNagrada",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "brojTurnira",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "brojZahtjeva",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "naziv",
+        "type": "string"
+      },
+      {
+        "internalType": "uint256",
+        "name": "cijena",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "zaliha",
+        "type": "uint256"
+      }
+    ],
+    "name": "dodajNagradu",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "nagradaId",
+        "type": "uint256"
+      }
+    ],
+    "name": "dohvatiNagradu",
+    "outputs": [
+      {
+        "internalType": "string",
+        "name": "naziv",
+        "type": "string"
+      },
+      {
+        "internalType": "uint256",
+        "name": "cijena",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "pocetnaZaliha",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "preostalaZaliha",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "turnirId",
+        "type": "uint256"
+      }
+    ],
+    "name": "dohvatiTurnir",
+    "outputs": [
+      {
+        "internalType": "string",
+        "name": "naziv",
+        "type": "string"
+      },
+      {
+        "internalType": "address",
+        "name": "pobjednik",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "rezultat",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bool",
+        "name": "potvrdjen",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "zahtjevId",
+        "type": "uint256"
+      }
+    ],
+    "name": "dohvatiZahtjev",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "igrac",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "nagradaId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bool",
+        "name": "preuzeto",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "turnirId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "address",
+        "name": "adresa",
+        "type": "address"
+      }
+    ],
+    "name": "jeSudionik",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "naziv",
+        "type": "string"
+      }
+    ],
+    "name": "otvoriTurnir",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "turnirId",
+        "type": "uint256"
+      }
+    ],
+    "name": "potvrdiPobjednika",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "zahtjevId",
+        "type": "uint256"
+      }
+    ],
+    "name": "potvrdiPreuzimanje",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "turnirId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "address",
+        "name": "adresa",
+        "type": "address"
+      }
+    ],
+    "name": "prijaviSudionika",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "turnirId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "address",
+        "name": "pobjednik",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "rezultat",
+        "type": "uint256"
+      }
+    ],
+    "name": "unesiRezultat",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "nagradaId",
+        "type": "uint256"
+      }
+    ],
+    "name": "zatraziNagradu",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  }
+]

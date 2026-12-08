@@ -234,5 +234,3 @@ U svakoj datoteci naziv testa počinje pripadnom oznakom K. Svaki kriterij ima j
 | K39 | `K39: nepovezani modul ne potvrdjuje pobjednika niti izdaje BOD` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
 | K40 | `K40: spaljivanje 10 BOD nakon odbijene potvrde oslobadja mjesto za izdavanje` | [TurnirskiBodoviToken.ts](../test/TurnirskiBodoviToken.ts) |
 | K41 | `K41: pri zadnjem komadu samo prvi od dva igraca stvara zahtjev` | [TurnirskiBodoviModul.ts](../test/TurnirskiBodoviModul.ts) |
-
-Nema kriterija bez testa ni testova bez kriterija.

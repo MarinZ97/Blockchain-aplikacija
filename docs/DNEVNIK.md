@@ -58,7 +58,7 @@
 | K3 | S računa koji nije vlasnik pozvao `postaviAdministratora` i zatim očitao `jeAdministrator`. | Poziv pada s `Nisi vlasnik`; ovlast ostaje `false`. | Konzola: `Reason provided by the contract: "Nisi vlasnik".`; očitanje je `false`. [Snimka konzole](slike/E3_K3_nisi_vlasnik.jpg). |
 | K4 | Vlasnik je dodao drugi račun kao administratora; taj račun pozvao je `povecajGranicu(1200)`, a zatim `granica` i `totalSupply`. | Granica je `1200`, a `totalSupply` ostaje `0`. | Konzola: `Transaction mined and execution completed`; očitanja su `1200` i `0`. [Uspješan poziv](slike/E3_K4_uspjeh.jpg), [unesena vrijednost](slike/E3_K4_nova_granica.jpg), [očitana granica](slike/E3_K4_ocitanje.jpg). |
 
-## T4 — Modul i testovi (7.12.2026.) — nacrt za moj pregled
+## T4 — Modul i testovi (7.12.2026.)
 
 - **Što sam tražio:** Rekao sam AI-u da po sučelju i SPEC-u napravi modul za turnire i nagrade, bez dodatnih funkcija. Dogovorili smo da commit radimo tek na kraju etape.
 - **Što je AI vratio:** Napravio je ugovor modula i testove u Hardhatu. Pitao me od kojeg broja kreću ID-evi, pa sam odabrao 1 i to smo dodali u SPEC.
@@ -70,3 +70,24 @@
 | Za K21 AI je koristio račun s 0 BOD, a u SPEC-u piše 4 BOD. | Test sada prvo potroši 6 od 10 BOD, pa pokušava kupnju s preostala 4 BOD. |
 | Za K17 AI je cijenu i zalihu provjerio samo kad je nagrada dodana. | Test ih sada provjerava i nakon kupnje i nakon preuzimanja. |
 | Za K9 AI je provjerio samo prvi turnir s ID-em 1. | Dodan je i drugi turnir, pa test provjerava da dobije ID 2. |
+
+## T5 — Priprema i lokalna provjera sučelja (8.12.2026.)
+
+- **Što sam tražio:** Rekao sam AI-u da za etapu 5 poveže sučelje s ugovorima i provjeri radi li lokalno.
+- **Što je AI vratio:** Napravio je Vue projekt u mapi `frontend/` s Pinijom, Routerom i ethersom. Pripremio je prikaz turnira, bodova, nagrada i zahtjeva te povezivanje s MetaMaskom.
+- **Što sam provjerio ili ispravio:** AI je usporedio radnje u sučelju s ugovorima i maknuo nepotreban dodatak iz Vue projekta. Nakon objave ugovora upisali smo njihove javne adrese u `.env.example`, bez privatnog ključa. Sučelje se uspješno izgradilo. Hardhat je prvo zapeo na predmemoriji kompajlera, ali testovi s već prevedenim ugovorima, a zatim i obični `pnpm test`, prošli su: sva 41 testa.
+- **Što sam naučio:** Kad test zapne zbog alata, treba provjeriti je li problem u alatu ili kodu. Stvarne pozive smo provjerili nakon objave na Sepoliji.
+
+## T5 — Objava ugovora na Sepoliji (8.12.2026.)
+
+- **Što sam tražio:** Htio sam da u Remixu objavimo ugovore i spojimo ih s mojim MetaMask novčanikom na Sepoliji.
+- **Što je AI vratio:** Vodio me kroz odabir tokena i modula, adrese u konstruktoru te pozive `postaviAdministratora` i `postaviModul`. Adrese tokena i modula dodao je u README.
+- **Što sam provjerio ili ispravio:** U MetaMasku sam potvrdio objavu oba ugovora i povezivanje. AI je javnim čitanjem na Sepoliji provjerio da je token Bod/BOD s 0 decimala, da je moj račun administrator, da modul sadrži adresu tokena i da token pokazuje baš na objavljeni modul. Remix je prijavio da je automatskoj provjeri na Routescanu isteklo vrijeme, ali ugovori i njihovo stanje postoje na Sepoliji.
+- **Što sam naučio:** Adresa tokena mora se zadati pri objavi modula, a token zatim treba povezati s modulom. Taj drugi korak može se napraviti samo jednom, pa adresu treba pažljivo provjeriti prije potvrde.
+
+## T5 — Provjera sučelja na Sepoliji (8.12.2026.)
+
+- **Što sam tražio:** Htio sam da preko Chromea provjerimo radi li aplikacija s MetaMaskom i što se dogodi kad poziv uspije ili padne.
+- **Što je AI vratio:** Povezao je moje računalo s objavljenim ugovorima kroz lokalno sučelje. Upisao je naziv „Probni turnir” i pokrenuo otvaranje turnira, transakciju sam potvrdio u MetaMasku.
+- **Što sam provjerio ili ispravio:** Sučelje je nakon potvrde prikazalo turnir #1 „Probni turnir”. Pokušaj potvrde pobjednika bez rezultata odbijen je porukom `Rezultat nije unesen`, a turnir je ostao nepotvrđen. Nakon prijave igrača i unosa rezultata 3, potvrda pobjednika dodijelila je [10 BOD](https://sepolia.etherscan.io/tx/0xe920c7a116249e57c79a4dca605a1b858bb7a59389ff9f3ba3df4644ef1c26fd). Dodana je nagrada „proba” s cijenom 6 BOD i zalihom 2; nakon [zahtjeva](https://sepolia.etherscan.io/tx/0xb041c77439567a58baf3078fea6168eb79a3611ea8ff94f37893d6f3d427997d) saldo je 4 BOD, a zaliha 1. [Potvrda preuzimanja](https://sepolia.etherscan.io/tx/0x937bbdf4d3a3249d4d54cf737221876b6a844da0c8855d99e4c2e839d9ea54e6) označila je zahtjev #1 preuzetim. Sve tri transakcije uspjele su na Sepoliji.
+- **Što sam naučio:** Prolazak lokalnih testova nije isto što i provjera s novčanikom. U sučelju sam vidio što se dogodi kad poziv padne, a zatim i cijeli postupak od potvrđenog rezultata do preuzimanja nagrade.
