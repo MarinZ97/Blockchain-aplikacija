@@ -27,7 +27,7 @@
 - Zapisuj stvarne provjere i pogreške AI-ja. Student provjerava činjenice i piše dnevnik svojim riječima.
 
 ## Greške koje je AI već radio u ovom projektu
-- AI je u početnom planu predložio sezone, ljestvicu i dodatne postupke prije provjere željenog opsega. Drži se dogovorenog opsega i postavi pitanje kada pravila nisu jasna.
+- AI je u početnom planu predložio sezone i ljestvicu prije provjere željenog opsega. To nije bilo dio obranjene verzije `etapa-5`. Nakon obrane profesor je prihvatio proširenje ligom i sezonama; pravila nove verzije su u `docs/SPEC_LIGA.md`.
 - AI je zamijenio postojeći T1 predložak dnevnika novim poljima. Ne briši zadane rubrike; četiri elementa iz uputa uklopi u postojeći predložak.
 - AI je dvaput napisao iste događaje tokena pa se sučelje nije moglo prevesti. Prvo provjeri što već postoji u sučelju.
 - AI je u SPEC-u uz kriterije naveo samo datoteke testova, bez njihovih naziva. Uz svaki kriterij upiši točan naziv testa.
