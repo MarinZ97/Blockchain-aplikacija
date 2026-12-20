@@ -1,5 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue'
+import { isAddress } from 'ethers'
 import { useWalletStore } from '@/stores/wallet'
 
 const wallet = useWalletStore()
@@ -11,12 +12,23 @@ const administrator = ref(false)
 const turniri = ref([])
 const nagrade = ref([])
 const zahtjevi = ref([])
+const sezone = ref([])
 
 const nazivTurnira = ref('')
 const prijava = ref({ turnirId: '', adresa: '' })
 const rezultat = ref({ turnirId: '', pobjednik: '', vrijednost: '' })
 const potvrdaTurnira = ref('')
 const novaNagrada = ref({ naziv: '', cijena: '', zaliha: '' })
+const nazivSezone = ref('')
+const noviTurnirSezone = ref({ sezonaId: '', turnirId: '' })
+const provjeraSudionika = ref({ turnirId: '', adresa: '' })
+const provjeraPoruka = ref('')
+const provjeraGreska = ref('')
+const provjeraUTijeku = ref(false)
+
+function kratkaAdresa(adresa) {
+  return `${adresa.slice(0, 6)}…${adresa.slice(-4)}`
+}
 
 function broj(tekst) {
   if (!/^\d+$/.test(String(tekst))) throw new Error('Unesi nenegativan cijeli broj.')
@@ -27,7 +39,7 @@ async function osvjezi() {
   if (!wallet.povezano) return
   ucitavanje.value = true
   try {
-    const { token, modul } = wallet.ugovori()
+    const { token, modul, liga } = wallet.ugovori()
     const [bodovi, supply, limit, jeAdmin, brojTurnira, brojNagrada, brojZahtjeva] = await Promise.all([
       token.balanceOf(wallet.adresa), token.totalSupply(), token.granica(),
       token.jeAdministrator(wallet.adresa), modul.brojTurnira(),
@@ -43,6 +55,45 @@ async function osvjezi() {
       const podatak = await modul.dohvatiTurnir(id)
       noviTurniri.push({ id: id.toString(), naziv: podatak.naziv, pobjednik: podatak.pobjednik,
         rezultat: podatak.rezultat.toString(), potvrdjen: podatak.potvrdjen })
+    }
+    if (liga) {
+      const noveSezone = []
+      const sezonaPoTurniru = new Map()
+      const evidentiranoPoTurniru = new Map()
+      const ukupnoSezona = await liga.brojSezona()
+      for (let id = 1n; id <= ukupnoSezona; id++) {
+        const podatak = await liga.dohvatiSezonu(id)
+        const turnirIds = []
+        for (let indeks = 0n; indeks < podatak.brojTurnira; indeks++) {
+          const turnirId = await liga.turnirSezone(id, indeks)
+          turnirIds.push(turnirId.toString())
+          sezonaPoTurniru.set(turnirId.toString(), id.toString())
+          evidentiranoPoTurniru.set(turnirId.toString(), await liga.pobjedaEvidentirana(turnirId))
+        }
+        const poredak = []
+        for (let indeks = 0n; indeks < podatak.brojIgraca; indeks++) {
+          const adresa = await liga.igracSezone(id, indeks)
+          poredak.push({ adresa, pobjede: await liga.pobjedeIgraca(id, adresa) })
+        }
+        poredak.sort((a, b) => a.pobjede === b.pobjede
+          ? a.adresa.toLowerCase().localeCompare(b.adresa.toLowerCase())
+          : a.pobjede > b.pobjede ? -1 : 1)
+        poredak.forEach((igrac, indeks) => {
+          igrac.mjesto = indeks > 0 && igrac.pobjede === poredak[indeks - 1].pobjede
+            ? poredak[indeks - 1].mjesto : indeks + 1
+          igrac.pobjede = igrac.pobjede.toString()
+        })
+        noveSezone.push({ id: id.toString(), naziv: podatak.naziv,
+          zakljucena: podatak.zakljucena, brojTurnira: podatak.brojTurnira.toString(),
+          evidentiranih: podatak.evidentiranih.toString(), turnirIds, poredak })
+      }
+      sezone.value = noveSezone
+      noviTurniri.forEach((turnir) => {
+        turnir.sezonaId = sezonaPoTurniru.get(turnir.id) || ''
+        turnir.evidentiran = evidentiranoPoTurniru.get(turnir.id) || false
+      })
+    } else {
+      sezone.value = []
     }
     turniri.value = noviTurniri
 
@@ -73,6 +124,27 @@ async function posalji(poziv) {
   if (uspjelo) await osvjezi()
 }
 
+async function provjeriSudionika() {
+  provjeraPoruka.value = ''
+  provjeraGreska.value = ''
+  provjeraUTijeku.value = true
+  try {
+    const turnirId = broj(provjeraSudionika.value.turnirId)
+    const adresa = provjeraSudionika.value.adresa.trim()
+    if (!isAddress(adresa)) throw new Error('Unesi ispravnu adresu novčanika.')
+    const { modul } = wallet.ugovori()
+    if (turnirId === 0n || turnirId > await modul.brojTurnira()) throw new Error('Turnir ne postoji.')
+    const prijavljen = await modul.jeSudionik(turnirId, adresa)
+    provjeraPoruka.value = prijavljen
+      ? `Adresa je prijavljena na turnir #${turnirId}.`
+      : `Adresa nije prijavljena na turnir #${turnirId}.`
+  } catch (e) {
+    provjeraGreska.value = e.reason || e.shortMessage || e.message
+  } finally {
+    provjeraUTijeku.value = false
+  }
+}
+
 watch(() => wallet.adresa, osvjezi, { immediate: true })
 </script>
 
@@ -100,6 +172,48 @@ watch(() => wallet.adresa, osvjezi, { immediate: true })
         <article class="stat"><span>Nagrade</span><strong>{{ nagrade.length }}</strong></article>
       </div>
 
+      <section v-if="wallet.ligaDostupna" class="league">
+        <div class="section-heading"><h2>Liga i sezone</h2><span class="hint">Poredak se računa iz potvrđenih pobjeda.</span></div>
+        <div v-if="sezone.length" class="cards">
+          <article v-for="sezona in sezone" :key="sezona.id" class="card league-card">
+            <div class="card-top"><span class="pill">Sezona #{{ sezona.id }}</span><span>{{ sezona.zakljucena ? 'Zaključena' : 'U tijeku' }}</span></div>
+            <h3>{{ sezona.naziv }}</h3>
+            <p class="small">Evidentirani turniri: {{ sezona.evidentiranih }} / {{ sezona.brojTurnira }}</p>
+            <p class="small">Turniri: {{ sezona.turnirIds.length ? sezona.turnirIds.join(', ') : 'još nisu dodani' }}</p>
+            <h4>Poredak</h4>
+            <ol v-if="sezona.poredak.length" class="standings">
+              <li v-for="igrac in sezona.poredak" :key="igrac.adresa">
+                <span :title="igrac.adresa">{{ igrac.mjesto }}. {{ kratkaAdresa(igrac.adresa) }}</span>
+                <strong>Pobjede: {{ igrac.pobjede }}</strong>
+              </li>
+            </ol>
+            <p v-else class="small">Još nema potvrđenih pobjeda.</p>
+            <button v-if="administrator && !sezona.zakljucena && sezona.brojTurnira !== '0' && sezona.brojTurnira === sezona.evidentiranih"
+              :disabled="wallet.uTijeku" @click="posalji(({ liga }) => liga.zakljuciSezonu(BigInt(sezona.id)))">
+              Zaključi sezonu
+            </button>
+          </article>
+        </div>
+        <p v-else class="empty">Još nema otvorenih sezona.</p>
+
+        <section v-if="administrator" class="panel">
+          <div class="section-heading"><h2>Upravljanje ligom</h2><span class="hint">Turnir se dodaje sezoni prije unosa rezultata.</span></div>
+          <div class="forms">
+            <form @submit.prevent="posalji(({ liga }) => liga.otvoriSezonu(nazivSezone))">
+              <h3>Otvori sezonu</h3>
+              <label>Naziv <input v-model="nazivSezone" required placeholder="npr. Zimska liga"></label>
+              <button :disabled="wallet.uTijeku">Otvori sezonu</button>
+            </form>
+            <form @submit.prevent="posalji(({ liga }) => liga.dodajTurnir(broj(noviTurnirSezone.sezonaId), broj(noviTurnirSezone.turnirId)))">
+              <h3>Dodaj turnir sezoni</h3>
+              <label>ID sezone <input v-model="noviTurnirSezone.sezonaId" required inputmode="numeric" placeholder="1"></label>
+              <label>ID turnira <input v-model="noviTurnirSezone.turnirId" required inputmode="numeric" placeholder="2"></label>
+              <button :disabled="wallet.uTijeku">Dodaj turnir</button>
+            </form>
+          </div>
+        </section>
+      </section>
+
       <div class="section-heading">
         <h2>Turniri</h2>
         <button class="subtle" type="button" :disabled="ucitavanje" @click="osvjezi">Osvježi podatke</button>
@@ -108,13 +222,29 @@ watch(() => wallet.adresa, osvjezi, { immediate: true })
         <article v-for="turnir in turniri" :key="turnir.id" class="card">
           <div class="card-top"><span class="pill">Turnir #{{ turnir.id }}</span><span>{{ turnir.potvrdjen ? 'Potvrđen' : 'U tijeku' }}</span></div>
           <h3>{{ turnir.naziv }}</h3>
+          <p v-if="turnir.sezonaId" class="small">Sezona #{{ turnir.sezonaId }} · {{ turnir.evidentiran ? 'Pobjeda u poretku' : 'Čeka evidentiranje' }}</p>
           <p v-if="turnir.pobjednik !== '0x0000000000000000000000000000000000000000'" class="small">
             Pobjednik: {{ turnir.pobjednik }}<br>Rezultat: {{ turnir.rezultat }}
           </p>
           <p v-else class="small">Rezultat još nije unesen.</p>
+          <button v-if="turnir.sezonaId && turnir.potvrdjen && !turnir.evidentiran" :disabled="wallet.uTijeku"
+            @click="posalji(({ liga }) => liga.evidentirajPobjedu(BigInt(turnir.id)))">Evidentiraj pobjedu u ligi</button>
+          <button v-if="administrator && turnir.sezonaId && !turnir.potvrdjen" :disabled="wallet.uTijeku"
+            @click="posalji(({ liga }) => liga.ukloniTurnir(BigInt(turnir.sezonaId), BigInt(turnir.id)))">Ukloni iz sezone</button>
         </article>
       </div>
       <p v-else class="empty">Još nema turnira.</p>
+
+      <section class="panel">
+        <div class="section-heading"><h2>Provjeri sudionika</h2><span class="hint">Javna provjera bez transakcije.</span></div>
+        <form class="participant-check" @submit.prevent="provjeriSudionika">
+          <label>ID turnira <input v-model="provjeraSudionika.turnirId" required inputmode="numeric" placeholder="1" @input="provjeraPoruka = ''; provjeraGreska = ''"></label>
+          <label>Adresa igrača <input v-model="provjeraSudionika.adresa" required placeholder="0x..." @input="provjeraPoruka = ''; provjeraGreska = ''"></label>
+          <button :disabled="provjeraUTijeku">Provjeri</button>
+        </form>
+        <p v-if="provjeraPoruka" class="small" role="status">{{ provjeraPoruka }}</p>
+        <p v-if="provjeraGreska" class="small" role="alert">{{ provjeraGreska }}</p>
+      </section>
 
       <section class="panel">
         <div class="section-heading"><h2>Organizator turnira</h2><span class="hint">Radnje zahtijevaju administratorsku ulogu.</span></div>
@@ -215,11 +345,20 @@ button:disabled { opacity: .5; cursor: wait; }
 .reward .price { color: #176f5d; font-size: 23px; font-weight: 700; margin: 10px 0 0; }
 .reward button { margin-top: 12px; }
 .reward-form { display: grid; grid-template-columns: 2fr 1fr 1fr auto; align-items: end; gap: 12px; }
+.participant-check { display: grid; grid-template-columns: 1fr 2fr auto; align-items: end; gap: 12px; }
+.participant-check label { margin: 0; }
+.participant-check button { min-height: 41px; }
 .reward-form label { margin: 0; }
 .reward-form button { min-height: 41px; }
 .requests { display: grid; gap: 10px; }
 .request { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 15px 20px; }
 .request p { margin: 4px 0 0; }
-@media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } .reward-form { grid-template-columns: repeat(2, 1fr); } }
+.league-card { min-height: 270px; }
+.league-card h4 { margin: 18px 0 8px; }
+.league-card button { margin-top: 16px; }
+.standings { list-style: none; padding: 0; margin: 0; }
+.standings li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid #e9eee9; font-size: 13px; overflow-wrap: anywhere; }
+.standings strong { white-space: nowrap; }
+@media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } .reward-form { grid-template-columns: repeat(2, 1fr); } .participant-check { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .intro { flex-direction: column; align-items: flex-start; padding: 24px; } .stats, .forms, .cards, .reward-form { grid-template-columns: 1fr; } .section-heading { align-items: flex-start; flex-direction: column; } .request { align-items: flex-start; flex-direction: column; } }
 </style>
