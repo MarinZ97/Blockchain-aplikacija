@@ -3,10 +3,12 @@ import { ref } from 'vue'
 import { BrowserProvider, Contract, isAddress } from 'ethers'
 import tokenAbi from '@/abi/token.json'
 import modulAbi from '@/abi/modul.json'
+import ligaAbi from '@/abi/liga.json'
 
 const SEPOLIA_CHAIN_ID = 11155111n
 const tokenAddress = import.meta.env.VITE_TOKEN_ADDRESS?.trim()
 const modulAddress = import.meta.env.VITE_MODUL_ADDRESS?.trim()
+const ligaAddress = import.meta.env.VITE_LIGA_ADDRESS?.trim()
 
 function porukaGreske(greska) {
   if (typeof greska?.reason === 'string') return greska.reason
@@ -22,8 +24,10 @@ export const useWalletStore = defineStore('wallet', () => {
   const transakcija = ref('')
   const uTijeku = ref(false)
   const povezano = ref(false)
+  const ligaDostupna = ref(false)
   let token = null
   let modul = null
+  let liga = null
 
   async function spoji() {
     greska.value = ''
@@ -32,6 +36,7 @@ export const useWalletStore = defineStore('wallet', () => {
       if (!isAddress(tokenAddress || '') || !isAddress(modulAddress || '')) {
         throw new Error('Adrese ugovora još nisu unesene u frontend/.env.')
       }
+      if (ligaAddress && !isAddress(ligaAddress)) throw new Error('Adresa ugovora lige nije ispravna.')
 
       const provider = new BrowserProvider(window.ethereum)
       await provider.send('eth_requestAccounts', [])
@@ -39,24 +44,31 @@ export const useWalletStore = defineStore('wallet', () => {
       if (mreza.chainId !== SEPOLIA_CHAIN_ID) {
         throw new Error('U MetaMasku odaberi mrežu Sepolia.')
       }
+      if (ligaAddress && await provider.getCode(ligaAddress) === '0x') {
+        throw new Error('Ugovor lige nije pronađen na Sepoliji.')
+      }
 
       const signer = await provider.getSigner()
       adresa.value = await signer.getAddress()
       token = new Contract(tokenAddress, tokenAbi, signer)
       modul = new Contract(modulAddress, modulAbi, signer)
+      liga = ligaAddress ? new Contract(ligaAddress, ligaAbi, signer) : null
+      ligaDostupna.value = Boolean(liga)
       povezano.value = true
     } catch (e) {
       povezano.value = false
       adresa.value = ''
       token = null
       modul = null
+      liga = null
+      ligaDostupna.value = false
       greska.value = porukaGreske(e)
     }
   }
 
   function ugovori() {
     if (!povezano.value || !token || !modul) throw new Error('Prvo poveži novčanik.')
-    return { token, modul }
+    return { token, modul, liga }
   }
 
   async function posalji(poziv) {
@@ -76,5 +88,5 @@ export const useWalletStore = defineStore('wallet', () => {
     }
   }
 
-  return { adresa, greska, transakcija, uTijeku, povezano, spoji, ugovori, posalji }
+  return { adresa, greska, transakcija, uTijeku, povezano, ligaDostupna, spoji, ugovori, posalji }
 })
