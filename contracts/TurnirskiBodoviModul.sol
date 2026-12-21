@@ -137,8 +137,9 @@ contract TurnirskiBodoviModul is ITurnirskiBodoviModul {
         require(!turnir.potvrdjen, "Pobjednik je vec potvrdjen");
         require(turnir.pobjednik != address(0), "Rezultat nije unesen");
 
-        token.dodijeliPobjedniku(turnir.pobjednik);
+        // Ako dodjela BOD ne uspije, poništava se i ova potvrda.
         turnir.potvrdjen = true;
+        token.dodijeliPobjedniku(turnir.pobjednik);
     }
 
     // K17, K18, K32: samo administrator objavljuje nagradu.
@@ -158,10 +159,11 @@ contract TurnirskiBodoviModul is ITurnirskiBodoviModul {
         Nagrada storage nagrada = nagrade[nagradaId];
         require(nagrada.preostalaZaliha > 0, "Nagrada nije dostupna");
 
-        token.potrosiZaNagradu(msg.sender, nagrada.cijena);
+        // Ako spaljivanje BOD ne uspije, poništavaju se zaliha i zahtjev.
         --nagrada.preostalaZaliha;
         uint256 zahtjevId = ++_brojZahtjeva;
         zahtjevi[zahtjevId] = Zahtjev(msg.sender, nagradaId, false);
+        token.potrosiZaNagradu(msg.sender, nagrada.cijena);
     }
 
     // K17, K23, K24, K25: samo administrator jednom biljezi preuzimanje zahtjeva.
