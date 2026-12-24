@@ -16,3 +16,7 @@ Provjerio sam cijeli postupak kroz lokalno Vue sučelje i MetaMask. Koristio sam
 Na Blockscoutu svih osam transakcija ima status `Success`. MetaMask ih je poslao preko ugovora `DelegationManager`, pa se on prikazuje kao izravni primatelj. U zapisima se vide [otvaranje sezone #1](https://eth-sepolia.blockscout.com/tx/0x8ad9eb68ce362eb39ba19fdaaaf4e4db7dfc5e4a974d67e64b4f0db986899330?tab=logs), [evidentiranje pobjede za turnir #5](https://eth-sepolia.blockscout.com/tx/0xef0d1c6261319064ad896b39417d47f39953c065a0ca4814cdb890cd450ddc6e?tab=logs) i [zaključivanje sezone #1](https://eth-sepolia.blockscout.com/tx/0xddb27eaf87ae13cf04decffbf56e2be3d01c9b30c679ec53633302dfaca5cc1e?tab=logs). Etherscan za novije transakcije može privremeno prikazivati `Indexing`.
 
 Provjerio sam i obrazac „Provjeri sudionika”, bez transakcije: za turnir #1 administratorska adresa prikazana je kao prijavljena, a adresa `0x5Aee183e1f72Bc0A27747923105Bd192cF95A841` kao neprijavljena. Ovlasti običnog igrača i neuspješni slučajevi lige provjereni su lokalnim testovima u [TurnirskiBodoviLiga.ts](../test/TurnirskiBodoviLiga.ts).
+
+## Prikaz s dva računa
+
+U lokalnom sučelju administratorski račun `0x63bDe20a078204dE940F29Df303E66E91c2A69a0` vidi upravljanje ligom, turnirima i nagradama. S igračkim računom `0x5Aee183e1f72Bc0A27747923105Bd192cF95A841` i dalje se vide sezona, poredak, turniri, provjera sudionika i mogućnost traženja nagrade, ali ne i administratorski obrasci ili potvrda preuzimanja.

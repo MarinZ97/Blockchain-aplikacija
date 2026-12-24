@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { isAddress } from 'ethers'
 import { useWalletStore } from '@/stores/wallet'
 
@@ -13,6 +13,9 @@ const turniri = ref([])
 const nagrade = ref([])
 const zahtjevi = ref([])
 const sezone = ref([])
+const vidljiviZahtjevi = computed(() => administrator.value
+  ? zahtjevi.value
+  : zahtjevi.value.filter((zahtjev) => zahtjev.igrac.toLowerCase() === wallet.adresa.toLowerCase()))
 
 const nazivTurnira = ref('')
 const prijava = ref({ turnirId: '', adresa: '' })
@@ -37,14 +40,16 @@ function broj(tekst) {
 
 async function osvjezi() {
   if (!wallet.povezano) return
+  const adresa = wallet.adresa
   ucitavanje.value = true
   try {
     const { token, modul, liga } = wallet.ugovori()
     const [bodovi, supply, limit, jeAdmin, brojTurnira, brojNagrada, brojZahtjeva] = await Promise.all([
-      token.balanceOf(wallet.adresa), token.totalSupply(), token.granica(),
-      token.jeAdministrator(wallet.adresa), modul.brojTurnira(),
+      token.balanceOf(adresa), token.totalSupply(), token.granica(),
+      token.jeAdministrator(adresa), modul.brojTurnira(),
       modul.brojNagrada(), modul.brojZahtjeva(),
     ])
+    if (wallet.adresa !== adresa) return
     saldo.value = bodovi.toString()
     ukupno.value = supply.toString()
     granica.value = limit.toString()
@@ -145,7 +150,10 @@ async function provjeriSudionika() {
   }
 }
 
-watch(() => wallet.adresa, osvjezi, { immediate: true })
+watch(() => wallet.adresa, () => {
+  administrator.value = false
+  osvjezi()
+}, { immediate: true })
 </script>
 
 <template>
@@ -246,7 +254,7 @@ watch(() => wallet.adresa, osvjezi, { immediate: true })
         <p v-if="provjeraGreska" class="small" role="alert">{{ provjeraGreska }}</p>
       </section>
 
-      <section class="panel">
+      <section v-if="administrator" class="panel">
         <div class="section-heading"><h2>Organizator turnira</h2><span class="hint">Radnje zahtijevaju administratorsku ulogu.</span></div>
         <div class="forms">
           <form @submit.prevent="posalji(({ modul }) => modul.otvoriTurnir(nazivTurnira))">
@@ -288,7 +296,7 @@ watch(() => wallet.adresa, osvjezi, { immediate: true })
       </div>
       <p v-else class="empty">Još nema nagrada.</p>
 
-      <section class="panel">
+      <section v-if="administrator" class="panel">
         <div class="section-heading"><h2>Za organizatora</h2><span class="hint">Objava nagrade i potvrda preuzimanja.</span></div>
         <form class="reward-form" @submit.prevent="posalji(({ modul }) => modul.dodajNagradu(novaNagrada.naziv, broj(novaNagrada.cijena), broj(novaNagrada.zaliha)))">
           <label>Naziv nagrade <input v-model="novaNagrada.naziv" required placeholder="npr. Društvena igra"></label>
@@ -298,15 +306,16 @@ watch(() => wallet.adresa, osvjezi, { immediate: true })
         </form>
       </section>
 
-      <div class="section-heading"><h2>Zahtjevi za nagrade</h2></div>
-      <div v-if="zahtjevi.length" class="requests">
-        <article v-for="zahtjev in zahtjevi" :key="zahtjev.id" class="request">
+      <div class="section-heading"><h2>{{ administrator ? 'Zahtjevi za nagrade' : 'Moji zahtjevi za nagrade' }}</h2></div>
+      <div v-if="vidljiviZahtjevi.length" class="requests">
+        <article v-for="zahtjev in vidljiviZahtjevi" :key="zahtjev.id" class="request">
           <div><strong>Zahtjev #{{ zahtjev.id }}</strong><p class="small">Nagrada #{{ zahtjev.nagradaId }} · {{ zahtjev.igrac }}</p></div>
           <span v-if="zahtjev.preuzeto" class="pill">Preuzeto</span>
-          <button v-else :disabled="wallet.uTijeku" @click="posalji(({ modul }) => modul.potvrdiPreuzimanje(BigInt(zahtjev.id)))">Potvrdi preuzimanje</button>
+          <button v-else-if="administrator" :disabled="wallet.uTijeku" @click="posalji(({ modul }) => modul.potvrdiPreuzimanje(BigInt(zahtjev.id)))">Potvrdi preuzimanje</button>
+          <span v-else class="pill pending">Čeka potvrdu preuzimanja</span>
         </article>
       </div>
-      <p v-else class="empty">Još nema zahtjeva.</p>
+      <p v-else class="empty">{{ administrator ? 'Još nema zahtjeva.' : 'Još nisi zatražio nagradu.' }}</p>
     </template>
   </main>
 </template>
@@ -329,6 +338,7 @@ watch(() => wallet.adresa, osvjezi, { immediate: true })
 .card { min-height: 165px; padding: 20px; }
 .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: #678078; margin-bottom: 16px; }
 .pill { display: inline-block; border-radius: 99px; background: #e8f4ec; color: #2e6e52; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+.pill.pending { background: #fff3d6; color: #76520d; }
 .card h3 { overflow-wrap: anywhere; }
 .empty { padding: 28px; border: 1px dashed #cbd9ce; border-radius: 16px; color: #688077; background: #fafcf9; }
 .panel { padding: 24px; margin-top: 30px; }
