@@ -33,11 +33,11 @@ Token `TurnirskiBodovi`: [`0xA62a5F93A555cB23a10A700b5b39C30b07Ac849c`](https://
 
 Modul `TurnirskiBodoviModul`: [`0x28b05A322CB2e3C3cb348E0A6a69e7e5F6BC194B`](https://sepolia.etherscan.io/address/0x28b05A322CB2e3C3cb348E0A6a69e7e5F6BC194B).
 
-Liga `TurnirskiBodoviLiga`: [`0x1bbf4365606C33b53Fc250a8aEE5B0e4ccC3375b`](https://sepolia.etherscan.io/address/0x1bbf4365606C33b53Fc250a8aEE5B0e4ccC3375b). Otvaranje probne sezone kroz sučelje: [transakcija na Etherscanu](https://sepolia.etherscan.io/tx/0x8ad9eb68ce362eb39ba19fdaaaf4e4db7dfc5e4a974d67e64b4f0db986899330).
+Liga `TurnirskiBodoviLiga`: [`0x1bbf4365606C33b53Fc250a8aEE5B0e4ccC3375b`](https://sepolia.etherscan.io/address/0x1bbf4365606C33b53Fc250a8aEE5B0e4ccC3375b). [Cijeli postupak provjere kroz sučelje](docs/PROVJERA_LIGE.md) sadrži poveznice na Sepolia transakcije od otvaranja sezone do njezina zaključivanja.
 
 Modul je objavljen s adresom gore navedenog tokena. Vlasnik `0x63bDe20a078204dE940F29Df303E66E91c2A69a0` dodao je svoj račun kao administratora i povezao modul s tokenom.
 
-Izvorni kod modula naknadno je dorađen tako da prije poziva tokenu prvo promijeni vlastito stanje. Već objavljeni modul na Sepoliji time se ne mijenja; za njega vrijedi kod iz oznake `etapa-5`.
+Modul na Sepoliji objavio sam u verziji projekta [`etapa-5`](https://github.com/MarinZ97/Blockchain-aplikacija/tree/etapa-5/contracts). U toj verziji `potvrdiPobjednika` prvo poziva token pa bilježi potvrdu turnira, a `zatraziNagradu` prvo troši BOD pa smanjuje zalihu i zapisuje zahtjev. U [sadašnjem kodu modula](contracts/TurnirskiBodoviModul.sol) redoslijed sam promijenio: prvo se ažurira stanje modula, pa se poziva token. Modul nisam ponovno objavio, zato se na Sepoliji i dalje izvršava verzija iz `etapa-5`. Ako poziv tokenu ne uspije, cijela se transakcija poništava.
 
 Provjera kroz sučelje na Sepoliji: [dodjela 10 BOD pobjedniku](https://sepolia.etherscan.io/tx/0xe920c7a116249e57c79a4dca605a1b858bb7a59389ff9f3ba3df4644ef1c26fd), [zamjena 6 BOD za nagradu](https://sepolia.etherscan.io/tx/0xb041c77439567a58baf3078fea6168eb79a3611ea8ff94f37893d6f3d427997d) i [potvrda preuzimanja](https://sepolia.etherscan.io/tx/0x937bbdf4d3a3249d4d54cf737221876b6a844da0c8855d99e4c2e839d9ea54e6).
 
