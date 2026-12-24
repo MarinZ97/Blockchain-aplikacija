@@ -196,6 +196,7 @@ watch(() => wallet.adresa, () => {
               </li>
             </ol>
             <p v-else class="small">Još nema potvrđenih pobjeda.</p>
+            <RouterLink class="league-link" :to="`/sezone/${sezona.id}`">Otvori cijeli poredak</RouterLink>
             <button v-if="administrator && !sezona.zakljucena && sezona.brojTurnira !== '0' && sezona.brojTurnira === sezona.evidentiranih"
               :disabled="wallet.uTijeku" @click="posalji(({ liga }) => liga.zakljuciSezonu(BigInt(sezona.id)))">
               Zaključi sezonu
@@ -366,6 +367,7 @@ button:disabled { opacity: .5; cursor: wait; }
 .league-card { min-height: 270px; }
 .league-card h4 { margin: 18px 0 8px; }
 .league-card button { margin-top: 16px; }
+.league-link { display: inline-block; margin-top: 16px; font-size: 13px; font-weight: 700; }
 .standings { list-style: none; padding: 0; margin: 0; }
 .standings li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid #e9eee9; font-size: 13px; overflow-wrap: anywhere; }
 .standings strong { white-space: nowrap; }

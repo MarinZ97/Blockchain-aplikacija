@@ -16,6 +16,8 @@ Ugovor lige objavljen je na Sepoliji. Njegova adresa nalazi se u `frontend/.env.
 
 Za provjeru kroz sučelje administrator prvo otvara sezonu i turnir te dodaje turnir sezoni. Zatim prijavljuje igrača, unosi rezultat i potvrđuje pobjednika u postojećem modulu. Nakon toga bilo koji povezani račun može kliknuti „Evidentiraj pobjedu u ligi”. Kada su evidentirani svi turniri, administrator zaključuje sezonu. U dijelu „Provjeri sudionika” moguće je unijeti ID turnira i adresu te bez transakcije provjeriti je li igrač prijavljen.
 
+Iz kartice sezone može se otvoriti zasebna stranica s cijelim poretkom, statusom turnira, brojem prijava na potvrđene turnire i trenutačnim BOD saldom igrača. Broj prijava nije broj stvarno odigranih igara jer ugovor ne sprema taj podatak; plasman i dalje određuju samo pobjede.
+
 ## Pokretanje sučelja
 
 Potrebni su Node 24 i MetaMask s odabranom mrežom Sepolia. U mapi `frontend/` kopiraj `.env.example` u `.env`; javne adrese sva tri ugovora već su upisane. Zatim u terminalu otvori mapu `frontend/` i pokreni:
